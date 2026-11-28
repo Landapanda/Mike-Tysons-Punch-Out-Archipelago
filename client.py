@@ -4,7 +4,6 @@ import worlds._bizhawk as bizhawk
 from worlds._bizhawk.client import BizHawkClient
 import logging
 from .locations import get_location_names_with_ids
-
 if TYPE_CHECKING:
     from worlds._bizhawk.context import BizHawkClientContext, BizHawkClientCommandProcessor
 
@@ -30,23 +29,67 @@ SCORE_10000 = 0x03E9 #Ten-thousandths place
 SCORE_1000 = 0x03EA # Thousandths place
 
 # ROM
-busy_signal_rom = []
-busy_signal_2_rom = []
-busy_signal_3_rom = []
-credits_rom = []
+BUSY_SIGNAL_ROM = []
+BUSY_SIGNAL_2_ROM = []
+BUSY_SIGNAL_3_ROM = []
+CREDITS_ROM = []
 for i in range(0x0EDAC, 0x0EDB5+1):
-    busy_signal_rom.append(i)
+    BUSY_SIGNAL_ROM.append(i)
 for i in range(0x0EDA2, 0xEDAB+1):
-    busy_signal_2_rom.append(i)
+    BUSY_SIGNAL_2_ROM.append(i)
 for i in range(0x0EDB6, 0x0EDBF+1):
-    busy_signal_3_rom.append(i)
+    BUSY_SIGNAL_3_ROM.append(i)
 for i in range(0x0EDCA, 0x0EDD3+1):
-    credits_rom.append(i)
-busy_signal_code = [8, 0, 0, 4, 2, 2, 2, 6, 0, 2]
-busy_signal_2_code = [0, 7, 5, 5, 4, 1, 6, 1, 1, 3]
-busy_signal_3_code = [2, 0, 6, 8, 8, 2, 2, 0, 4, 0]
-credits_code = [1, 0, 6, 1, 1, 3, 0, 1, 2, 0]
-
+    CREDITS_ROM.append(i)
+BUSY_SIGNAL_CODE = [8, 0, 0, 4, 2, 2, 2, 6, 0, 2]
+BUSY_SIGNAL_2_CODE = [0, 7, 5, 5, 4, 1, 6, 1, 1, 3]
+BUSY_SIGNAL_3_CODE = [2, 0, 6, 8, 8, 2, 2, 0, 4, 0]
+CREDITS_CODE = [1, 0, 6, 1, 1, 3, 0, 1, 2, 0]
+KAISER_TEXT_ROM = []
+for i in range(0x0189BC, 0x0189C5+1):
+    KAISER_TEXT_ROM.append(i)
+KAISER_TEXT = [0x20, 0x19, 0x18, 0xFF, 0x15, 0x0B, 0x13, 0x1D, 0x0F, 0x1C]
+HONDA_TEXT_ROM = []
+for i in range(0x0189D5, 0x0189E0+1):
+    HONDA_TEXT_ROM.append(i)
+HONDA_TEXT = [0x1A, 0x13, 0x1D, 0x1E, 0x19, 0x18, 0xFF, 0x12, 0x19, 0x18, 0x0E, 0x0B]
+DON_TEXT_ROM = []
+for i in range(0x018A09, 0x018A14+1):
+    DON_TEXT_ROM.append(i)
+DON_TEXT = [0x0E, 0x19, 0x18, 0xFF, 0x10, 0x16, 0x0B, 0x17, 0x0F, 0x18, 0x0D, 0x19]
+HIPPO_TEXT_ROM = []
+for i in range(0x0189C9, 0x0189D2+1):
+    HIPPO_TEXT_ROM.append(i)
+HIPPO_TEXT = [0x15, 0x13, 0x18, 0x11, 0xFF, 0x12, 0x13, 0x1A, 0x1A, 0x19]
+TIGER_TEXT_ROM = []
+for i in range(0x0189E4, 0x0189EE+1):
+    TIGER_TEXT_ROM.append(i)
+TIGER_TEXT = [0x11, 0x1C, 0x0F, 0x0B, 0x1E, 0xFF, 0x1E, 0x13, 0x11, 0x0F, 0x1C]
+BULL_TEXT_ROM = []
+for i in range(0x0189F1, 0x0189F9+1):
+    BULL_TEXT_ROM.append(i)
+BULL_TEXT = [0x0C, 0x0B, 0x16, 0x0E, 0xFF, 0x0C, 0x1F, 0x16, 0x16]
+SODA_TEXT_ROM_1 = [0x018A18, 0x018A19, 0x018A1A, 0x018A1B] # SODA
+SODA_TEXT_1 = [0x1D, 0x19, 0x0E, 0x0B]
+SODA_TEXT_ROM_2 = [] # POPINSKI
+for i in range(0x018A26, 0x018A2D+1):
+    SODA_TEXT_ROM_2.append(i)
+SODA_TEXT_2 = [0x1A, 0x19, 0x1A, 0x13, 0x18, 0x1D, 0x15, 0x13]
+SANDMAN_TEXT_ROM = []
+for i in range(0x0189FD, 0x018A06+1):
+    SANDMAN_TEXT_ROM.append(i)
+SANDMAN_TEXT = [0x17, 0x1C, 0x25, 0x1D, 0x0B, 0x18, 0x0E, 0x17, 0x0B, 0x18]
+MACHO_TEXT_ROM_1 = [0x018A1E, 0x018A1F, 0x018A20, 0x018A21, 0x018A22] # SUPER
+MACHO_TEXT_1 = [0x1D, 0x1F, 0x1A, 0x0F, 0x1C]
+MACHO_TEXT_ROM_2 = [] # MACHO MAN
+for i in range(0x018A30, 0x018A38+1):
+    MACHO_TEXT_ROM_2.append(i)
+MACHO_TEXT_2 = [0x17, 0x0B, 0x0D, 0x12, 0x19, 0xFF, 0x17, 0x0B, 0x18]
+TYSON_TEXT_ROM = [] # AND SPECIAL GUEST MIKE TYSON
+for i in range(0x018A3D, 0x018A5D+1):
+    TYSON_TEXT_ROM.append(i)
+TYSON_TEXT = [0x0B, 0x18, 0x0E, 0xFF, 0x1D, 0x1A, 0x0F, 0x0D, 0x13, 0x0B, 0x16, 0x47, 0xFF, 0x11, 0x1F, 0x0F,
+              0x1D, 0x1E, 0x2B, 0x90, 0x90, 0x88, 0x4A, 0x17, 0x13, 0x15, 0x0F, 0xFF, 0x1E, 0x23, 0x1D, 0x19, 0x18]
 # kaiser_kd4 = []
 # for i in range(0x0532D, 0x05333+1):
 #     kaiser_kd4.append(i)
@@ -56,18 +99,18 @@ credits_code = [1, 0, 6, 1, 1, 3, 0, 1, 2, 0]
 # soda_kd5 = []
 # for i in range():
 #     soda_kd5.append(i)
-sandman_kd6 = []
+SANDMAN_KD6 = []
 for i in range(0x07DB2, 0x7DB8+1):
-    sandman_kd6.append(i)
+    SANDMAN_KD6.append(i)
 
-tiger_hp_kd = {
+TIGER_HP_KD = {
     "kd3": [],
     "kd4": [],
     "kd5": [],
     "kd6": []
 } 
 
-bull_hp_kd = {
+BULL_HP_KD = {
     "kd3": [],
     "kd4": [],
     "kd5": [],
@@ -75,22 +118,22 @@ bull_hp_kd = {
 } 
 
 for i in range(0x0548C, 0x05492+1):
-    tiger_hp_kd["kd3"].append(i)
+    TIGER_HP_KD["kd3"].append(i)
 for i in range(0x05494, 0x0549A+1):
-    tiger_hp_kd["kd4"].append(i)
+    TIGER_HP_KD["kd4"].append(i)
 for i in range(0x0549C, 0x054A2+1):
-    tiger_hp_kd["kd5"].append(i)
+    TIGER_HP_KD["kd5"].append(i)
 for i in range(0x054A4, 0x054AA+1):
-    tiger_hp_kd["kd6"].append(i)
+    TIGER_HP_KD["kd6"].append(i)
 
 for i in range(0x07A10, 0x07A16+1):
-    bull_hp_kd["kd3"].append(i)
+    BULL_HP_KD["kd3"].append(i)
 for i in range(0x07A18, 0x07A1E+1):
-    bull_hp_kd["kd4"].append(i)
+    BULL_HP_KD["kd4"].append(i)
 for i in range(0x07A20, 0x07A26+1):
-    bull_hp_kd["kd5"].append(i)
+    BULL_HP_KD["kd5"].append(i)
 for i in range(0x07A28, 0x07A2E+1):
-    bull_hp_kd["kd6"].append(i)
+    BULL_HP_KD["kd6"].append(i)
 
 
 
@@ -375,49 +418,49 @@ class MTPOClient(BizHawkClient):
 
 
         if force_ko:
-            for i in sandman_kd6:
+            for i in SANDMAN_KD6:
                 writes.append(
                     (i, bytes([0]), "PRG ROM")
                 )
 
         if add_ko:
             if tiger_ko_con == 3:
-                for i in tiger_hp_kd["kd3"]:
+                for i in TIGER_HP_KD["kd3"]:
                     writes.append(
                         (i, bytes([0]), "PRG ROM")
                     )
             elif tiger_ko_con == 4:
-                for i in tiger_hp_kd["kd4"]:
+                for i in TIGER_HP_KD["kd4"]:
                     writes.append(
                         (i, bytes([0]), "PRG ROM")
                     )
             elif tiger_ko_con == 5:
-                for i in tiger_hp_kd["kd5"]:
+                for i in TIGER_HP_KD["kd5"]:
                     writes.append(
                         (i, bytes([0]), "PRG ROM")
                     )
             else:
-                for i in tiger_hp_kd["kd6"]:
+                for i in TIGER_HP_KD["kd6"]:
                     writes.append(
                         (i, bytes([0]), "PRG ROM")
                     )
             if bull_ko_con == 3:
-                for i in bull_hp_kd["kd3"]:
+                for i in BULL_HP_KD["kd3"]:
                     writes.append(
                         (i, bytes([0]), "PRG ROM")
                     )
             elif bull_ko_con == 4:
-                for i in bull_hp_kd["kd4"]:
+                for i in BULL_HP_KD["kd4"]:
                     writes.append(
                         (i, bytes([0]), "PRG ROM")
                     )
             elif bull_ko_con == 5:
-                for i in bull_hp_kd["kd5"]:
+                for i in BULL_HP_KD["kd5"]:
                     writes.append(
                         (i, bytes([0]), "PRG ROM")
                     )
             else:
-                for i in bull_hp_kd["kd6"]:
+                for i in BULL_HP_KD["kd6"]:
                     writes.append(
                         (i, bytes([0]), "PRG ROM")
                     )
@@ -712,43 +755,139 @@ class MTPOClient(BizHawkClient):
                     writes.append(
                         (CURRENT_MATCH, bytes([proper_match]), "RAM")
                     )
-                logger.info(f"Set fight to {proper_match}")
+                # logger.info(f"Set fight to {proper_match}")
             if match not in self.fighters_unlocked:
                 fighters = sorted(self.fighters_unlocked)
                 logger.info(fighters)
                 proper_match = 0
                 for i in fighters:
                     if proper_match not in self.fighters_unlocked or proper_match < match+1:
-                        logger.info(f"NOT IN LIST: {proper_match}")
+                        # logger.info(f"NOT IN LIST: {proper_match}")
                         proper_match = i
                 if proper_match > 0:
                     writes.append(
                         (CURRENT_MATCH, bytes([proper_match]), "RAM")
                     )
-                    logger.info(f"Set fight to next: {proper_match}")
+                    # logger.info(f"Set fight to next: {proper_match}")
 
-            # Show their names in the name list on title screen if unlocked. Could be neat.
-            #
-            # if not self.has_kaiser:
-            #     
-            # elif not self.has_honda_1 or not self.has_honda_2:
-            #    
-            # elif not self.has_don_1 or not self.has_don_1:
-            #   
-            # elif not self.has_hippo:
-            #    
-            # elif not self.has_tiger:
-            #     
-            # elif not self.has_bull_1 or not self.has_bull_2:
-            #     
-            # elif not self.has_soda:
-            #     
-            # if not self.has_sandman:
-            #    
-            # elif not self.has_macho:
-            #     
-            # elif not self.has_tyson:
-            #     
+        # Show their names in the name list on title screen if unlocked. Could be neat.
+        # I think it works maybe
+        if not self.has_kaiser:
+            for i in range(len(KAISER_TEXT_ROM)):
+                writes.append(
+                    (KAISER_TEXT_ROM[i], bytes([255]), "PRG ROM")
+                )
+        else:
+            for i in range(len(KAISER_TEXT_ROM)):
+                writes.append(
+                    (KAISER_TEXT_ROM[i], bytes([KAISER_TEXT[i]]), "PRG ROM")
+                )
+        if not self.has_honda_1 and not self.has_honda_2:
+            for i in range(len(HONDA_TEXT_ROM)):
+                writes.append(
+                    (HONDA_TEXT_ROM[i], bytes([255]), "PRG ROM")
+                )
+        else:
+            for i in range(len(HONDA_TEXT_ROM)):
+                writes.append(
+                    (HONDA_TEXT_ROM[i], bytes([HONDA_TEXT[i]]), "PRG ROM")
+                )
+        if not self.has_don_1 and not self.has_don_2:
+            for i in range(len(DON_TEXT_ROM)):
+                writes.append(
+                    (DON_TEXT_ROM[i], bytes([255]), "PRG ROM")
+                )
+        else:
+            for i in range(len(DON_TEXT_ROM)):
+                writes.append(
+                    (DON_TEXT_ROM[i], bytes([DON_TEXT[i]]), "PRG ROM")
+                )
+        if not self.has_hippo:
+            for i in range(len(HIPPO_TEXT_ROM)):
+                writes.append(
+                    (HIPPO_TEXT_ROM[i], bytes([255]), "PRG ROM")
+                )
+        else:
+            for i in range(len(HIPPO_TEXT_ROM)):
+                writes.append(
+                    (HIPPO_TEXT_ROM[i], bytes([HIPPO_TEXT[i]]), "PRG ROM")
+                )
+        if not self.has_tiger:
+            for i in range(len(TIGER_TEXT_ROM)):
+                writes.append(
+                    (TIGER_TEXT_ROM[i], bytes([255]), "PRG ROM")
+                )
+        else:
+            for i in range(len(TIGER_TEXT_ROM)):
+                writes.append(
+                    (TIGER_TEXT_ROM[i], bytes([TIGER_TEXT[i]]), "PRG ROM")
+                )
+        if not self.has_bull_1 and not self.has_bull_2:
+            for i in range(len(BULL_TEXT_ROM)):
+                writes.append(
+                    (BULL_TEXT_ROM[i], bytes([255]), "PRG ROM")
+                )
+        else:
+            for i in range(len(BULL_TEXT_ROM)):
+                writes.append(
+                    (BULL_TEXT_ROM[i], bytes([BULL_TEXT[i]]), "PRG ROM")
+                )
+        if not self.has_soda:
+            for i in range(len(SODA_TEXT_ROM_1)):
+                writes.append(
+                    (SODA_TEXT_ROM_1[i], bytes([255]), "PRG ROM")
+                )
+            for i in range(len(SODA_TEXT_ROM_2)):
+                writes.append(
+                    (SODA_TEXT_ROM_2[i], bytes([255]), "PRG ROM")
+                )  
+        else:
+            for i in range(len(SODA_TEXT_ROM_1)):
+                writes.append(
+                    (SODA_TEXT_ROM_1[i], bytes([SODA_TEXT_1[i]]), "PRG ROM")
+                )
+            for i in range(len(SODA_TEXT_ROM_2)):
+                writes.append(
+                    (SODA_TEXT_ROM_2[i], bytes([SODA_TEXT_2[i]]), "PRG ROM")
+                )  
+        if not self.has_sandman:
+            for i in range(len(SANDMAN_TEXT_ROM)):
+                writes.append(
+                    (SANDMAN_TEXT_ROM[i], bytes([255]), "PRG ROM")
+                )
+        else:
+            for i in range(len(SANDMAN_TEXT_ROM)):
+                writes.append(
+                    (SANDMAN_TEXT_ROM[i], bytes([SANDMAN_TEXT[i]]), "PRG ROM")
+                )  
+        if not self.has_macho:
+            for i in range(len(MACHO_TEXT_ROM_1)):
+                writes.append(
+                    (MACHO_TEXT_ROM_1[i], bytes([255]), "PRG ROM")
+                )
+            for i in range(len(MACHO_TEXT_ROM_2)):
+                writes.append(
+                    (MACHO_TEXT_ROM_2[i], bytes([255]), "PRG ROM")
+                )
+        else:
+            for i in range(len(MACHO_TEXT_ROM_1)):
+                writes.append(
+                    (MACHO_TEXT_ROM_1[i], bytes([MACHO_TEXT_1[i]]), "PRG ROM")
+                )
+            for i in range(len(MACHO_TEXT_ROM_2)):
+                writes.append(
+                    (MACHO_TEXT_ROM_2[i], bytes([MACHO_TEXT_2[i]]), "PRG ROM")
+                )    
+        if not self.has_tyson:
+            for i in range(len(TYSON_TEXT_ROM)):
+                writes.append(
+                    (TYSON_TEXT_ROM[i], bytes([255]), "PRG ROM")
+                )
+        else:
+            for i in range(len(TYSON_TEXT_ROM)):
+                writes.append(
+                    (TYSON_TEXT_ROM[i], bytes([TYSON_TEXT[i]]), "PRG ROM")
+                )  
         # ADD PROGRESSIVE STAR COUNT INCREASE AT SOME POINT PLS
         if not self.stars_unlocked:
             self.star_can_send = False
@@ -780,44 +919,44 @@ class MTPOClient(BizHawkClient):
             )
 
         if not self.busy_1_unlocked:
-            for i in busy_signal_rom:
+            for i in BUSY_SIGNAL_ROM:
                 writes.append(
                     (i, bytes([255]), "PRG ROM")
                 )
         else:
-            for i in range(len(busy_signal_rom)):
+            for i in range(len(BUSY_SIGNAL_ROM)):
                 writes.append(
-                    (busy_signal_rom[i], bytes([busy_signal_code[i]]), "PRG ROM")
+                    (BUSY_SIGNAL_ROM[i], bytes([BUSY_SIGNAL_CODE[i]]), "PRG ROM")
                 )
         if not self.busy_2_unlocked:
-            for i in busy_signal_2_rom:
+            for i in BUSY_SIGNAL_2_ROM:
                 writes.append(
                     (i, bytes([255]), "PRG ROM")
                 )
         else:
-            for i in range(len(busy_signal_2_rom)):
+            for i in range(len(BUSY_SIGNAL_2_ROM)):
                 writes.append(
-                    (busy_signal_rom[i], bytes([busy_signal_2_code[i]]), "PRG ROM")
+                    (BUSY_SIGNAL_ROM[i], bytes([BUSY_SIGNAL_2_CODE[i]]), "PRG ROM")
                 )
         if not self.busy_3_unlocked:
-            for i in busy_signal_3_rom:
+            for i in BUSY_SIGNAL_3_ROM:
                 writes.append(
                     (i, bytes([255]), "PRG ROM")
                 )
         else:
-            for i in range(len(busy_signal_3_rom)):
+            for i in range(len(BUSY_SIGNAL_3_ROM)):
                 writes.append(
-                    (busy_signal_rom[i], bytes([busy_signal_3_code[i]]), "PRG ROM")
+                    (BUSY_SIGNAL_ROM[i], bytes([BUSY_SIGNAL_3_CODE[i]]), "PRG ROM")
                 )
         if not self.credits_unlocked:
-            for i in credits_rom:
+            for i in CREDITS_ROM:
                 writes.append(
                     (i, bytes([255]), "PRG ROM")
                 )
         else:
-            for i in range(len(credits_rom)):
+            for i in range(len(CREDITS_ROM)):
                 writes.append(
-                    (credits_rom[i], bytes([credits_code[i]]), "PRG ROM")
+                    (CREDITS_ROM[i], bytes([CREDITS_CODE[i]]), "PRG ROM")
                 )
 
         # Check for match/round/loss changing.
