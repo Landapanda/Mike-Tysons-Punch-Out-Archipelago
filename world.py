@@ -33,11 +33,14 @@ class MTPOWorld(World):
     def fill_slot_data(self):
         return {
             "goal": self.options.goal.value,
+            "linear": self.options.linear.value,
             "decision": self.options.decision.value,
+            "progressive_star": self.options.progressive_star.value,
             "force_ko": self.options.force_ko.value,
+            "trap-chance": self.options.trap_chance.value,
+            "star_cap": self.options.star_cap.value,
             "add_ko": self.options.add_ko.value,
             "add_decision": self.options.add_decision.value,
-            "trap-chance": self.options.trap_chance.value,
             "tiger_ko": self.options.tiger_ko.value,
             "bull_ko": self.options.bull_ko.value,
             "honda_decision": self.options.honda_decision.value,

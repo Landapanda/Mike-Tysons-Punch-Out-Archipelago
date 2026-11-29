@@ -45,6 +45,7 @@ BUSY_SIGNAL_CODE = [8, 0, 0, 4, 2, 2, 2, 6, 0, 2]
 BUSY_SIGNAL_2_CODE = [0, 7, 5, 5, 4, 1, 6, 1, 1, 3]
 BUSY_SIGNAL_3_CODE = [2, 0, 6, 8, 8, 2, 2, 0, 4, 0]
 CREDITS_CODE = [1, 0, 6, 1, 1, 3, 0, 1, 2, 0]
+
 KAISER_TEXT_ROM = []
 for i in range(0x0189BC, 0x0189C5+1):
     KAISER_TEXT_ROM.append(i)
@@ -90,6 +91,10 @@ for i in range(0x018A3D, 0x018A5D+1):
     TYSON_TEXT_ROM.append(i)
 TYSON_TEXT = [0x0B, 0x18, 0x0E, 0xFF, 0x1D, 0x1A, 0x0F, 0x0D, 0x13, 0x0B, 0x16, 0x47, 0xFF, 0x11, 0x1F, 0x0F,
               0x1D, 0x1E, 0x2B, 0x90, 0x90, 0x88, 0x4A, 0x17, 0x13, 0x15, 0x0F, 0xFF, 0x1E, 0x23, 0x1D, 0x19, 0x18]
+
+STAR_CAP = 0x08962 # Default is 3. Values greater than 9 work but glitch the counter.
+STAR_LIMIT = 0x08966 # The value it goes down to after you hit cap. Default is also 3 but both need to be changed to increase cap.
+
 # kaiser_kd4 = []
 # for i in range(0x0532D, 0x05333+1):
 #     kaiser_kd4.append(i)
@@ -134,8 +139,6 @@ for i in range(0x07A20, 0x07A26+1):
     BULL_HP_KD["kd5"].append(i)
 for i in range(0x07A28, 0x07A2E+1):
     BULL_HP_KD["kd6"].append(i)
-
-
 
 IN_FIGHT = 255 #0xFF
 OPPONENT_KNOCKED_DOWN = 1
@@ -194,6 +197,7 @@ class MTPOClient(BizHawkClient):
     fighters_unlocked: list = [0]
 
     stars_unlocked: bool = False
+    star_count: int = 0
     rounds_unlocked: int = 1
     heal_unlocked: bool = False
     busy_1_unlocked: bool = False
@@ -231,7 +235,7 @@ class MTPOClient(BizHawkClient):
             return False
 
         try:
-            # Checks for first row of bytes. Could be changed to check for "TYSON" but would negate using Mr. Dream version
+            # Checks for first row of bytes. Could be changed to check for "TYSON" but would negate using Mr. Dream version.
             if rom_system == "NES" and bytes(rom_check[0]) == bytes.fromhex("3080EF8A238BB692"):
                 ctx.game = self.game
                 ctx.items_handling = 0b111
@@ -268,6 +272,7 @@ class MTPOClient(BizHawkClient):
         self.has_tyson = False
 
         self.stars_unlocked = False
+        self.star_count = 0
         self.rounds_unlocked = 0
         self.heal_unlocked = False
         self.busy_1_unlocked = False
@@ -323,6 +328,8 @@ class MTPOClient(BizHawkClient):
                 self.fighters_unlocked.append(13)
             if name == "Star Punch Unlock":
                 self.stars_unlocked = True
+            if name == "Progressive Star Count":
+                self.star_count += 1
             if name == "Progressive Round":
                 self.rounds_unlocked += 1
             if name == "Heal in Between Rounds":
@@ -361,7 +368,10 @@ class MTPOClient(BizHawkClient):
             bull_req = ctx.slot_data["bull_decision"]
             sandman_req = ctx.slot_data["sandman_decision"]
         if (add_decision or goal == 2) or (add_decision and goal not in [0, 1]):
-            macho_req = ctx.slot_data["macho_decision"] 
+            macho_req = ctx.slot_data["macho_decision"]
+        linear_progression: bool = ctx.slot_data["linear"]
+        progressive_star:bool = ctx.slot_data["progressive_star"]
+        star_max: int = ctx.slot_data["star_cap"]
 
         reads = await read(ctx.bizhawk_ctx, [
             (CURRENT_MATCH, 1, "RAM"),
@@ -416,6 +426,12 @@ class MTPOClient(BizHawkClient):
                     (rom[3], bytes([req]), "PRG ROM")
                 ])
 
+        if not progressive_star:
+            if star_max != 3:
+                writes.extend([
+                    (STAR_CAP, bytes([star_max]), "PRG ROM"),
+                    (STAR_LIMIT, bytes([star_max]), "PRG ROM")
+                ])
 
         if force_ko:
             for i in SANDMAN_KD6:
@@ -487,6 +503,7 @@ class MTPOClient(BizHawkClient):
                 (macho_decision_rom[1], bytes([0]), "PRG ROM"),
             ])
             add_decision_maker(macho_decision_rom, macho_req)
+            
         # Location Checks
         if fight_status == IN_FIGHT:
             #Glass Joe
@@ -749,29 +766,121 @@ class MTPOClient(BizHawkClient):
         if not match == 19: # Hopefully prevents visual glitch on the Bull DEMO fight that can sometimes freeze the game.
             # ALT METHOD to allow skipping ahead by skipping to next fight rather than locking linearlly.
             #   I think it works? Will test it more.
-            if match > max(self.fighters_unlocked):
-                proper_match = max(self.fighters_unlocked)
-                if proper_match in self.fighters_unlocked:
-                    writes.append(
-                        (CURRENT_MATCH, bytes([proper_match]), "RAM")
-                    )
-                # logger.info(f"Set fight to {proper_match}")
-            if match not in self.fighters_unlocked:
-                fighters = sorted(self.fighters_unlocked)
-                logger.info(fighters)
-                proper_match = 0
-                for i in fighters:
-                    if proper_match not in self.fighters_unlocked or proper_match < match+1:
-                        # logger.info(f"NOT IN LIST: {proper_match}")
-                        proper_match = i
-                if proper_match > 0:
-                    writes.append(
-                        (CURRENT_MATCH, bytes([proper_match]), "RAM")
-                    )
-                    # logger.info(f"Set fight to next: {proper_match}")
+            if not linear_progression:
+                if match > max(self.fighters_unlocked):
+                    proper_match = max(self.fighters_unlocked)
+                    if proper_match in self.fighters_unlocked:
+                        writes.append(
+                            (CURRENT_MATCH, bytes([proper_match]), "RAM")
+                        )
+                    # logger.info(f"Set fight to {proper_match}")
+                if match not in self.fighters_unlocked:
+                    fighters = sorted(self.fighters_unlocked)
+                    # logger.info(fighters)
+                    proper_match = 0
+                    for i in fighters:
+                        if proper_match not in self.fighters_unlocked or proper_match < match+1:
+                            # logger.info(f"NOT IN LIST: {proper_match}")
+                            proper_match = i
+                    if proper_match > 0:
+                        writes.append(
+                            (CURRENT_MATCH, bytes([proper_match]), "RAM")
+                        )
+                        # logger.info(f"Set fight to next: {proper_match}")
+            else:
+                if not self.has_kaiser:
+                    if match >= 1:
+                        writes.extend([
+                            (CURRENT_MATCH, bytes([0]), "RAM"),
+                            (CURRENT_OPPONENT_1, bytes([JOE[0]]), "RAM"), 
+                            (CURRENT_OPPONENT_2, bytes([JOE[1]]), "RAM")
+                        ])
+                elif not self.has_honda_1:
+                    if match >= 2:
+                        writes.extend([
+                            (CURRENT_MATCH, bytes([1]), "RAM"),
+                            (CURRENT_OPPONENT_1, bytes([KAISER[0]]), "RAM"), 
+                            (CURRENT_OPPONENT_2, bytes([KAISER[1]]), "RAM")
+                        ])
+                elif not self.has_don_1:
+                    if match >= 3:
+                        writes.extend([
+                            (CURRENT_MATCH, bytes([2]), "RAM"),
+                            (CURRENT_OPPONENT_1, bytes([HONDA_1[0]]), "RAM"), 
+                            (CURRENT_OPPONENT_2, bytes([HONDA_1[1]]), "RAM")
+                        ])
+                elif not self.has_hippo:
+                    if match >= 4:
+                        writes.extend([
+                            (CURRENT_MATCH, bytes([3]), "RAM"),
+                            (CURRENT_OPPONENT_1, bytes([DON_1[0]]), "RAM"), 
+                            (CURRENT_OPPONENT_2, bytes([DON_1[1]]), "RAM")
+                        ])
+                elif not self.has_tiger:
+                    if match >= 5:
+                        writes.extend([
+                            (CURRENT_MATCH, bytes([4]), "RAM"),
+                            (CURRENT_OPPONENT_1, bytes([HIPPO[0]]), "RAM"), 
+                            (CURRENT_OPPONENT_2, bytes([HIPPO[1]]), "RAM")
+                        ])
+                elif not self.has_bull_1:
+                    if match >=6:
+                        writes.extend([
+                            (CURRENT_MATCH, bytes([5]), "RAM"),
+                            (CURRENT_OPPONENT_1, bytes([TIGER[0]]), "RAM"), 
+                            (CURRENT_OPPONENT_2, bytes([TIGER[1]]), "RAM")
+                        ])
+                elif not self.has_honda_2:
+                    if match >= 7:
+                        writes.extend([
+                            (CURRENT_MATCH, bytes([6]), "RAM"),
+                            (CURRENT_OPPONENT_1, bytes([TIGER[0]]), "RAM"), 
+                            (CURRENT_OPPONENT_2, bytes([TIGER[1]]), "RAM")
+                        ])
+                elif not self.has_soda:
+                    if match >= 8:
+                        writes.extend([
+                            (CURRENT_MATCH, bytes([7]), "RAM"),
+                            (CURRENT_OPPONENT_1, bytes([HONDA_2[0]]), "RAM"), 
+                            (CURRENT_OPPONENT_2, bytes([HONDA_2[1]]), "RAM")
+                        ])
+                elif not self.has_bull_2:
+                    if match >= 9:
+                        writes.extend([
+                            (CURRENT_MATCH, bytes([8]), "RAM"),
+                            (CURRENT_OPPONENT_1, bytes([SODA[0]]), "RAM"), 
+                            (CURRENT_OPPONENT_2, bytes([SODA[1]]), "RAM")
+                        ])
+                elif not self.has_don_2:
+                    if match >= 10:
+                        writes.extend([
+                            (CURRENT_MATCH, bytes([9]), "RAM"),
+                            (CURRENT_OPPONENT_1, bytes([BULL_2[0]]), "RAM"), 
+                            (CURRENT_OPPONENT_2, bytes([BULL_2[1]]), "RAM")
+                        ])
+                if not self.has_sandman:
+                    if match >= 11:
+                        writes.extend([
+                            (CURRENT_MATCH, bytes([10]), "RAM"),
+                            (CURRENT_OPPONENT_1, bytes([DON_2[0]]), "RAM"), 
+                            (CURRENT_OPPONENT_2, bytes([DON_2[1]]), "RAM")
+                        ])
+                elif not self.has_macho:
+                    if match >= 12:
+                        writes.extend([
+                            (CURRENT_MATCH, bytes([11]), "RAM"),
+                            (CURRENT_OPPONENT_1, bytes([SANDMAN[0]]), "RAM"), 
+                            (CURRENT_OPPONENT_2, bytes([SANDMAN[1]]), "RAM")
+                        ])
+                elif not self.has_tyson:
+                    if match >= 13:
+                        writes.extend([
+                            (CURRENT_MATCH, bytes([12]), "RAM"),
+                            (CURRENT_OPPONENT_1, bytes([MACHO[0]]), "RAM"), 
+                            (CURRENT_OPPONENT_2, bytes([MACHO[1]]), "RAM")
+                        ])
 
-        # Show their names in the name list on title screen if unlocked. Could be neat.
-        # I think it works maybe
+        # Show their names in the name list on title screen if unlocked.
         if not self.has_kaiser:
             for i in range(len(KAISER_TEXT_ROM)):
                 writes.append(
@@ -888,14 +997,45 @@ class MTPOClient(BizHawkClient):
                 writes.append(
                     (TYSON_TEXT_ROM[i], bytes([TYSON_TEXT[i]]), "PRG ROM")
                 )  
-        # ADD PROGRESSIVE STAR COUNT INCREASE AT SOME POINT PLS
-        if not self.stars_unlocked:
-            self.star_can_send = False
-            writes.extend([
-                (INIT_STAR, bytes([0]), "RAM"),
-                (STARS_INC, bytes([0]), "RAM"),
-                (STARS_HAVE, bytes([64]), "RAM")
-            ])
+
+        if not progressive_star:
+            if not self.stars_unlocked:
+                self.star_can_send = False
+                writes.extend([
+                    (INIT_STAR, bytes([0]), "RAM"),
+                    (STARS_INC, bytes([0]), "RAM"),
+                    (STARS_HAVE, bytes([64]), "RAM")
+                ])
+        else:
+            if self.star_count == 0:
+                writes.extend([
+                        (INIT_STAR, bytes([0]), "RAM"),
+                        (STARS_INC, bytes([0]), "RAM"),
+                        (STARS_HAVE, bytes([64]), "RAM")
+                    ])
+            elif self.star_count < star_max:
+                writes.extend([
+                    (STAR_CAP, bytes([self.star_count]), "PRG ROM"),
+                    (STAR_LIMIT, bytes([self.star_count]), "PRG ROM")
+                ])
+                if stars > self.star_count:
+                    star_gate = [
+                        (STARS_HELD, bytes([self.star_count]), "RAM"),
+                        (STARS_HAVE, bytes([64+self.star_count]), "RAM")
+                    ]
+                    await write(ctx.bizhawk_ctx, star_gate)
+            else:
+                writes.extend([
+                    (STAR_CAP, bytes([star_max]), "PRG ROM"),
+                    (STAR_LIMIT, bytes([star_max]), "PRG ROM")
+                ])
+                if star_has > star_max:
+                    star_gate = [
+                        (STARS_HELD, bytes([star_max]), "RAM"),
+                        (STARS_HAVE, bytes([64+star_max]), "RAM")
+                    ]
+                    await write(ctx.bizhawk_ctx, star_gate)
+
 
         if self.rounds_unlocked == 1 and round == 1 and timer_minute == 3 and fight_status == IN_FIGHT:
             writes.extend([

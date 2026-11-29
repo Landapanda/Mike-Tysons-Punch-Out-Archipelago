@@ -18,3 +18,4 @@
 6. Bizhawk and the Lua Console may freeze for a couple of seconds, just wait until it starts to print "Looking for client..." in the output.
 7. Shortly after it should connect to the Bizhawk Client and will print "Client Connected" in the output box and "Connected to Bizhawk" in the client.
 8. Connect to your Archipelago server in the Bizhawk Client and you should be ready to play!
+9. (Optional) Soft reset and check the "Guest Stars" screen in-game by waiting on the title screen if you want to make sure it's connected. It will show all unlocked characters.

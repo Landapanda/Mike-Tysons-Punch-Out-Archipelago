@@ -23,14 +23,15 @@ ITEM_NAME_TO_ID = {
     "Super Macho Man": 13,
     "Mike Tyson": 14,
     "Star Punch Unlock": 15,
-    "Progressive Round": 16,
-    "Heal in Between Rounds": 17,
-    "Busy Signal Code": 18,
-    "Busy Signal Code 2": 19,
-    "Busy Signal Code 3": 20,
-    "Credits Code": 21,
-    "Star": 22,
-    "End Round Trap": 23
+    "Progressive Star Count": 16,
+    "Progressive Round": 17,
+    "Heal in Between Rounds": 18,
+    "Busy Signal Code": 19,
+    "Busy Signal Code 2": 20,
+    "Busy Signal Code 3": 21,
+    "Credits Code": 22,
+    "Star": 23,
+    "End Round Trap": 24
 }
 
 DEFAULT_ITEM_CLASSIFICATIONS = {
@@ -49,6 +50,7 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     "Super Macho Man": ItemClassification.progression,
     "Mike Tyson": ItemClassification.progression,
     "Star Punch Unlock": ItemClassification.progression,
+    "Progressive Star Count": ItemClassification.progression,
     "Progressive Round": ItemClassification.progression,
     "Heal in Between Round": ItemClassification.useful,
     "Busy Signal Code": ItemClassification.filler,
@@ -100,7 +102,6 @@ def create_all_items(world: MTPOWorld) -> None:
         world.create_item("Don Flamenco 2"),
         world.create_item("Mr. Sandman"),
         world.create_item("Super Macho Man"),
-        world.create_item("Star Punch Unlock"),
         world.create_item("Progressive Round"),
         world.create_item("Progressive Round"),
         world.create_item("Busy Signal Code"),
@@ -111,20 +112,19 @@ def create_all_items(world: MTPOWorld) -> None:
 
     if world.options.goal.value > 2:
         itempool.append(world.create_item("Mike Tyson"))
+    if world.options.progressive_star.value == 1:
+        for i in range(world.options.star_cap):
+            itempool.append(world.create_item("Progressive Star Count"))
+    else:
+        itempool.append(world.create_item("Star Punch Unlock"))
+        
 
     starting_fighter = world.create_item("Glass Joe")
     world.push_precollected(starting_fighter)
     world.push_precollected(world.create_item("Progressive Round"))
 
-    # Some items may only exist if the player enables certain options.
-    # In our case, If the hammer option is enabled, the sixth item is the Hammer.
-    # Otherwise, we add a filler Confetti Cannon.
-    # if world.options.hammer:
-        # Once again, it is important to stress that even though the Hammer doesn't always exist,
-        # it must be present in the worlds item_name_to_id.
-        # Whether it is actually in the itempool is determined purely by whether we create and add the item here.
-        # itempool.append(world.create_item("Hammer"))
-
+    # COMMENTS FROM APQUEST
+    #
     # Archipelago requires that each world submits as many locations as it submits items.
     # This is where we can use our filler and trap items.
     # APQuest has two of these: The Confetti Cannon and the Math Trap.

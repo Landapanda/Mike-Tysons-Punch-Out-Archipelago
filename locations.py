@@ -141,14 +141,6 @@ def create_regular_locations(world: MTPOWorld) -> None:
         ["TKO Mr. Sandman", "KO Mr. Sandman"]
     )
 
-    # macho_locations = get_location_names_with_ids(
-    #     ["TKO Super Macho Man", "KO Super Macho Man"]
-    # )
-
-    # tyson_locations = get_location_names_with_ids(
-    #     ["TKO Mike Tyson", "KO Mike Tyson", "Mike Tyson Decision"]
-    # )
-
     macho_locations: dict[str|int] = {}
 
     tyson_locations: dict[str|int] = {}

@@ -27,6 +27,13 @@ class Goal(Choice):
 
     default = option_tyson
 
+class LinearProgression(Toggle):
+    """
+    If checked, you will be required to have in game access to each fight. (e.g. Von Kaiser is needed to face Piston Honda).
+    If NOT checked, you will skip to the next available fighter and can use pass codes to skip ahead.
+    """
+
+    display_name = "Linear Progression"
 
 # class IndividualFighter(Toggle):
 #     """
@@ -46,11 +53,18 @@ class Goal(Choice):
 
 class DecisionToggle(Toggle):
     """
-    **Requires TKO/KO to be enabled as well.**
     Enable winning via decision as checks for all fights with possible decisions.
     """
 
     display_name = "Decision Checks"
+
+class ProgressiveStar(Toggle):
+    """ 
+    If checked, you will have to unlock each of the 3 star slots as individual items, starting at 0.
+    If NOT checked, there is only one Star Punch Unlock item that will unlock stars completely. 
+    """
+
+    display_name = "Progressive Star Count"
 
 class ForceKO(Toggle):
     """
@@ -61,12 +75,21 @@ class ForceKO(Toggle):
 
 class AddKOs(Toggle):
     """
-    Add KOs to the fights that don't have them. Create the conditions in Custom Options.
-    As of now, it will make the KO guaranteed once you reach the knockdown condition.
+    Add KOs to the fights that don't have them.
+    As of now, it will make the KO guaranteed once you reach the selected knockdown condition.
     """
 
     display_name = "Add KOs"
 
+class StarCap(Range):
+    """
+    Adjust the maximum amount of stars you're allowed to hold.
+    """
+    display_name = "Star Punch Cap"
+
+    range_star = 1
+    range_end = 9
+    default = 3
 
 class AddDecisions(Toggle):
     """
@@ -153,13 +176,16 @@ class MachoDecision(Range):
 @dataclass
 class MTPOOptions(PerGameCommonOptions):
     goal: Goal
+    linear: LinearProgression
     # fighters: IndividualFighter
     # tko_ko: TKO_KOToggle
     decision: DecisionToggle
+    progressive_star: ProgressiveStar
     force_ko: ForceKO
+    trap_chance: TrapChance
+    star_cap: StarCap
     add_ko: AddKOs
     add_decision: AddDecisions
-    trap_chance: TrapChance
     tiger_ko: TigerKO
     bull_ko: BullKO
     honda_decision: HondaDecision
@@ -172,10 +198,10 @@ class MTPOOptions(PerGameCommonOptions):
 option_groups = [
     OptionGroup(
         "Game Options",
-        [Goal, DecisionToggle, ForceKO, AddKOs, AddDecisions, TrapChance],
+        [Goal, LinearProgression, DecisionToggle, ProgressiveStar, ForceKO, TrapChance],
     ),
     OptionGroup(
         "Custom Options",
-        [TigerKO, BullKO, HondaDecision, BullDecision, SandmanDecision, MachoDecision]
+        [StarCap, AddKOs, AddDecisions, TigerKO, BullKO, HondaDecision, BullDecision, SandmanDecision, MachoDecision]
     )
 ]

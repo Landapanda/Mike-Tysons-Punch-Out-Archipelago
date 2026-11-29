@@ -45,18 +45,13 @@ def set_all_entrance_rules(world: MTPOWorld) -> None:
     have_macho: Rule = Has("Super Macho Man")
     have_tyson: Rule = Has("Mike Tyson")
 
-    have_round_2: Rule = Has("Progressive Round", count=2)
-    can_decision: Rule = Has("Progressive Round", count=3)
-    have_stars: Rule = Has("Star Punch Unlock")
-    have_heal: Rule = Has("Heal in Between Rounds")
+    progressive_star: bool = world.options.progressive_star.value
 
-    # Some entrance rules may only apply if the player enabled certain options.
-    # In our case, if the hammer option is enabled, we need to add the Hammer requirement to the Entrance from
-    # Overworld to the Top Middle Room.
-    # if world.options.hammer:
-    #     overworld_to_top_middle_room = world.get_entrance("Overworld to Top Middle Room")
-    #     can_smash_brick = Has("Hammer")
-    #     world.set_rule(overworld_to_top_middle_room, can_smash_brick)
+    can_decision: Rule = Has("Progressive Round", count=3)
+    if progressive_star:
+        have_stars: Rule = Has("Progressive Star Count")
+    else:
+        have_stars: Rule = Has("Star Punch Unlock")
 
     world.set_rule(joe_to_kaiser, have_kaiser)
     world.set_rule(kaiser_to_honda, have_honda_1)
@@ -91,20 +86,23 @@ def set_all_location_rules(world: MTPOWorld) -> None:
 
     have_round_2: Rule = Has("Progressive Round", count=2)
     can_decision: Rule = Has("Progressive Round", count=3)
-    have_stars: Rule = Has("Star Punch Unlock")
-    have_heal: Rule = Has("Heal in Between Rounds")
 
     goal = world.options.goal.value
     decision_on: bool = world.options.decision.value
+    progressive_star: bool = world.options.progressive_star.value
     add_ko: bool = world.options.add_ko.value
     tiger_ko_con = world.options.tiger_ko.value
     bull_ko_con = world.options.bull_ko.value
     add_decision: bool = world.options.add_decision.value
     honda_req = world.options.honda_decision.value
-    hippo_req = 1
     bull_req = world.options.bull_decision.value
     sandman_req = world.options.sandman_decision.value
     macho_req = world.options.macho_decision.value
+
+    if progressive_star:
+        have_stars: Rule = Has("Progressive Star Count")
+    else:
+        have_stars: Rule = Has("Star Punch Unlock")
 
     def check_decision_score(char, rule, req):
         if req > 6:
@@ -177,7 +175,6 @@ def set_all_location_rules(world: MTPOWorld) -> None:
             check_decision_score(sandman_decision, have_sandman, sandman_req)
 
 
-
     if add_ko:
         tiger_ko = world.get_location("KO Great Tiger")
         bull_ko = world.get_location("KO Bald Bull")
@@ -190,7 +187,6 @@ def set_all_location_rules(world: MTPOWorld) -> None:
         else:
             world.set_rule(bull_ko, have_bull_1 & have_round_2)
             
-
 
     if goal == 0:
         macho_defeat = world.get_location("Defeat Super Macho Man")

@@ -11,7 +11,9 @@ An Archipelago Randomizer for Mike Tyson's Punch-Out!! on NES.
 ## Items
 - Fighters: Starting with Glass Joe, you unlock every fighter individually.
 - Progressive Rounds: Starting with a single round, unlock more rounds to gain access to KOs and Decisions.
-- Star Punch Unlock: Start without the ability to earn stars and unlock the ability to earn and use stars.
+- Star Punch (Chosen in Options):
+    - Star Punch Unlock: Start without the ability to earn stars and unlock the ability to earn and use stars.
+    - Progressive Star Count: Earn each star slot starting with 0 and unlocking all 3 (or more if increased).
 - Healing: Unlock in between round healing.
 - Stars: Obtain a free star at the start of the next fight.
 - Pass Codes: Obtain Filler pass codes - Busy Signal Codes and the Credits Code
@@ -28,6 +30,8 @@ An Archipelago Randomizer for Mike Tyson's Punch-Out!! on NES.
 ## Options
 - Goal: Select your goal from the three options seen above.
 - Decision Checks: Enable checks for decision wins.
+- Star Punch Count: Change the star punch unlock from a singular item for all to individual items for each slot.
+- Star Punch Max: Choose the maximum stars you can hold if you wish to increase or decrease it.
 - Force KO: Makes the RNG KO for Mr. Sandman a guaranteed KO. (Could be added to other fights but Sandman is the only complete RNG one.)
 - Add KOs: Add KOs to Great Tiger and Bald Bull 1, select how many knockdowns to trigger their KOs.
 - Add Decisions: Add decisions to Piston Honda 1, Bald Bull 1, Mr. Sandman, and Super Macho Man. 
